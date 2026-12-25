@@ -96,17 +96,28 @@ const resolvedEmailProvider = (() => {
   return 'console';
 })();
 
+const normalizeOrigin = (value = '') => value.trim().replace(/\/+$/, '').toLowerCase();
+
+const normalizedClientUrl = normalizeOrigin(raw.CLIENT_URL);
+const corsOrigins = [
+  ...new Set(
+    [...raw.CORS_ORIGINS.split(','), normalizedClientUrl]
+      .map(normalizeOrigin)
+      .filter(Boolean)
+  ),
+];
+
 export const env = {
   ...raw,
+  CLIENT_URL: raw.CLIENT_URL.trim().replace(/\/+$/, ''),
+  SERVER_URL: raw.SERVER_URL.trim().replace(/\/+$/, ''),
   isProd: raw.NODE_ENV === 'production',
   isTest: raw.NODE_ENV === 'test',
   isDev: raw.NODE_ENV === 'development',
   resolvedEmailProvider,
   smtpConfigured: Boolean(raw.SMTP_HOST),
   brevoConfigured: Boolean(raw.BREVO_API_KEY),
-  corsOrigins: raw.CORS_ORIGINS.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins,
   cloudinaryConfigured: Boolean(
     raw.CLOUDINARY_CLOUD_NAME && raw.CLOUDINARY_API_KEY && raw.CLOUDINARY_API_SECRET
   ),

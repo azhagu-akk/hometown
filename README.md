@@ -7,28 +7,59 @@ Hometown Hub is a full-stack **MERN** hyperlocal digital community platform wher
 
 ---
 
+## Table of Contents & Feature Index
+
+- [Features](#features)
+  - [Authentication, Security & RBAC](#authentication-security--rbac)
+  - [Hometown Communities & Governance](#hometown-communities--governance)
+  - [Social Feed & Content](#social-feed--content)
+  - [Events & Capacity Protection](#events--capacity-protection)
+  - [Role-Based Real-Time & Email Notifications](#role-based-real-time--email-notifications)
+  - [Moderation, Reporting & Dashboards](#moderation-reporting--dashboards)
+  - [UI/UX, Accessibility & Responsive Design](#uiux-accessibility--responsive-design)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Architecture & Database Relationships](#architecture--database-relationships)
+- [Local Setup](#local-setup)
+- [REST API Overview (`/api/v1`)](#rest-api-overview-apiv1)
+- [Email Notifications Matrix](#email-notifications-matrix)
+- [Testing & Linting](#testing--linting)
+- [KPI Definitions](#kpi-definitions-live-mongodb-aggregations)
+- [Deployment Guide (Render & Netlify)](#deployment-guide)
+- [Security Checklist](#security-checklist)
+
+---
+
 ## Features
 
-- **Authentication & RBAC**: Register, login, logout, rotating SHA-256-hashed JWT refresh tokens in HTTP-only cookies, in-memory access tokens, bcrypt password hashing, forgot/reset password, email verification flow, granular privacy controls, and four roles (`USER`, `MODERATOR`, `COMMUNITY_ADMIN`, `SUPER_ADMIN`).
-- **Hometown Communities**:
-  - **Create / Request**: Role-aware flow (`Create Community` publishes immediately for `SUPER_ADMIN`; `Request Community` submits for approval for other roles) with duplicate-location detection.
-  - **Complete Fields**: Name, Type (`VILLAGE`, `TOWN`, `CITY`, `DISTRICT`, `REGIONAL`), City/Village, District, State, Country, **About / Description** (`1500`-char counter), Categories (multi-select), **Cover Banner** & **Community Emblem / Profile Image** uploads (click or drag-and-drop with `5MB`/type validation and live existing-image preview when editing), equal-height **Public / Private** & **Featured** (`SUPER_ADMIN`) toggle cards, and **Community Rules** editor (`0/20`).
-  - **Management & Governance**: Join/leave with confirmation modals, membership request approvals/rejections, member directory, **Make Admin / Remove Admin** (restricted to admins & `SUPER_ADMIN`, with sole-admin leave safeguard), **Make Mod / Remove Mod**, member removal (with real-time & email notification), **Edit Community** (`SUPER_ADMIN` unlocks type, location, country, and featured controls), and **Delete Community** (soft-delete/archive with confirmation modal from both **Manage Hub** and **Super Admin** dashboards).
-- **Social Feed**:
-  - Dynamic **PostComposer** tailored to 8 post types (`GENERAL`, `ANNOUNCEMENT` restricted to privileged roles, `QUESTION`, `DISCUSSION`, `LOCAL_NEWS`, `CULTURAL`, `EVENT_UPDATE`, `INITIATIVE`), hashtags input with clickable `/search?q=<tag>` links, dynamic categories, and multi-image uploads (up to 5 photos).
-  - Atomic duplicate-safe likes, nested comments & replies, internal sharing, saved/bookmarked posts, pin/unpin, reporting, and feed/category/post-type filters.
-- **Events & Capacity Safety**: Create, edit, cancel, browse upcoming/past events, attendee lists honoring privacy settings, and **atomic race-condition-safe registration** preventing overbooking and duplicate RSVPs.
-- **Role-Based Real-Time & Email Notifications**:
-  - Global bottom-right floating quick-action dock (`FloatingActions`): theme toggle is always visible; the **notification bell is strictly hidden before login** and appears after login with a role-scoped feed (`ROLE_NOTIFICATION_TYPES`).
-  - `USER` & `MODERATOR` receive personal/community alerts (posts, comments, replies, likes, announcements, events, membership decisions, community approvals, moderator actions including removal & role promotions, report updates); `COMMUNITY_ADMIN` adds `MEMBERSHIP_REQUEST`; `SUPER_ADMIN` sees all notification types.
-  - Real-time Socket.IO user rooms, dropdown with role label, paginated `/notifications` inbox with allowed-type filter, plus dual-provider email alerts (**Nodemailer SMTP** locally, **Brevo REST API** in production) controlled in **Settings → Notification Preferences**.
-- **Moderation & Administration**:
-  - Reporting for posts, comments, users, communities, and events; soft-hide moderation workflow (`Hide`, `Restore`, `Warn`, `Dismiss`, `Reopen`) with resolution status tracking.
-  - Separate **Moderator**, **Community Admin** (engagement breakdown restricted strictly to `SUPER_ADMIN`), and **Super Admin** dashboards with live MongoDB-powered KPIs & Recharts analytics (`usersByRole`, `communitiesByType`), All Posts / All Events tabs, user management, community approvals/editing/deletion, category management (**4 fixed scope colors**: `POST` sky, `COMMUNITY` emerald, `EVENT` orange, `GENERAL` violet), platform settings, and activity logs.
-- **UI/UX & Navigation**:
-  - Deep emerald-green & warm-orange brand identity with matching SVG favicon (`client/public/favicon.svg`), custom bundled editorial photography on **Landing**, **About Us**, and **How It Works** pages (`client/src/assets/`).
-  - Tailwind CSS v4 (via `@tailwindcss/vite`, no `tailwind.config.js`), collapsible/expandable responsive sidebar (`w-64` ↔ `w-20` rail + mobile drawer), instant scroll-to-top route navigation (`ScrollToTop`), light & dark themes, responsive layouts across mobile, tablet, and laptop (clean stacked community & event headers with overlapping emblems).
-  - Custom accessible UI controls replacing native browser elements (`CustomSelect`, `PasswordInput` with show/hide eye icon, `ToggleSwitch`, `FileDropzone` with drag-and-drop & `currentUrl` preview, `ConfirmModal`, `PromptModal`), edge-aware `Tooltip` (`top`, `bottom`, `left`, `right`, `top-start`, `top-end`, `bottom-start`, `bottom-end`, auto-hides on click), numbered pagination (`50` items/page default), and **newest-updated-first sorting** (`{ updatedAt: -1, createdAt: -1 }`) across all listings.
+### Authentication, Security & RBAC
+- Register, login, logout, rotating SHA-256-hashed JWT refresh tokens in HTTP-only cookies, in-memory access tokens, bcrypt password hashing, forgot/reset password, email verification flow, granular privacy controls, and four roles (`USER`, `MODERATOR`, `COMMUNITY_ADMIN`, `SUPER_ADMIN`).
+
+### Hometown Communities & Governance
+- **Create / Request**: Role-aware flow (`Create Community` publishes immediately for `SUPER_ADMIN`; `Request Community` submits for approval for other roles) with duplicate-location detection.
+- **Complete Fields**: Name, Type (`VILLAGE`, `TOWN`, `CITY`, `DISTRICT`, `REGIONAL`), City/Village, District, State, Country, **About / Description** (`1500`-char counter), Categories (multi-select), **Cover Banner** & **Community Emblem / Profile Image** uploads (click or drag-and-drop with `5MB`/type validation and live existing-image preview when editing), equal-height **Public / Private** & **Featured** (`SUPER_ADMIN`) toggle cards, and **Community Rules** editor (`0/20`).
+- **Management & Governance**: Join/leave with confirmation modals, membership request approvals/rejections, member directory, **Make Admin / Remove Admin** (restricted to admins & `SUPER_ADMIN`, with sole-admin leave safeguard), **Make Mod / Remove Mod**, member removal (with real-time & email notification), **Edit Community** (`SUPER_ADMIN` unlocks type, location, country, and featured controls), and **Delete Community** (soft-delete/archive with confirmation modal from both **Manage Hub** and **Super Admin** dashboards).
+
+### Social Feed & Content
+- Dynamic **PostComposer** tailored to 8 post types (`GENERAL`, `ANNOUNCEMENT` restricted to privileged roles, `QUESTION`, `DISCUSSION`, `LOCAL_NEWS`, `CULTURAL`, `EVENT_UPDATE`, `INITIATIVE`), hashtags input with clickable `/search?q=<tag>` links, dynamic categories, and multi-image uploads (up to 5 photos).
+- Atomic duplicate-safe likes, nested comments & replies, internal sharing, saved/bookmarked posts, pin/unpin, reporting, and feed/category/post-type filters.
+
+### Events & Capacity Protection
+- Create, edit, cancel, browse upcoming/past events, attendee lists honoring privacy settings, and **atomic race-condition-safe registration** preventing overbooking and duplicate RSVPs.
+
+### Role-Based Real-Time & Email Notifications
+- Global bottom-right floating quick-action dock (`FloatingActions`): theme toggle is always visible; the **notification bell is strictly hidden before login** and appears after login with a role-scoped feed (`ROLE_NOTIFICATION_TYPES`).
+- `USER` & `MODERATOR` receive personal/community alerts (posts, comments, replies, likes, announcements, events, membership decisions, community approvals, moderator actions including removal & role promotions, report updates); `COMMUNITY_ADMIN` adds `MEMBERSHIP_REQUEST`; `SUPER_ADMIN` sees all notification types.
+- Real-time Socket.IO user rooms, dropdown with role label, paginated `/notifications` inbox with allowed-type filter, plus dual-provider email alerts (**Nodemailer SMTP** locally, **Brevo REST API** in production) controlled in **Settings → Notification Preferences**.
+
+### Moderation, Reporting & Dashboards
+- Reporting for posts, comments, users, communities, and events; soft-hide moderation workflow (`Hide`, `Restore`, `Warn`, `Dismiss`, `Reopen`) with resolution status tracking.
+- Separate **Moderator**, **Community Admin** (engagement breakdown restricted strictly to `SUPER_ADMIN`), and **Super Admin** dashboards with live MongoDB-powered KPIs & Recharts analytics (`usersByRole`, `communitiesByType`), All Posts / All Events tabs, user management, community approvals/editing/deletion, category management (**4 fixed scope colors**: `POST` sky, `COMMUNITY` emerald, `EVENT` orange, `GENERAL` violet), platform settings, and activity logs.
+
+### UI/UX, Accessibility & Responsive Design
+- Deep emerald-green & warm-orange brand identity with matching SVG favicon (`client/public/favicon.svg`), custom bundled editorial photography on **Landing**, **About Us**, and **How It Works** pages (`client/src/assets/`).
+- Tailwind CSS v4 (via `@tailwindcss/vite`, no `tailwind.config.js`), collapsible/expandable responsive sidebar (`w-64` ↔ `w-20` rail + mobile drawer), instant scroll-to-top route navigation (`ScrollToTop`), light & dark themes, responsive layouts across mobile, tablet, and laptop (clean stacked community & event headers with overlapping emblems).
+- Custom accessible UI controls replacing native browser elements (`CustomSelect`, `PasswordInput` with show/hide eye icon, `ToggleSwitch`, `FileDropzone` with drag-and-drop & `currentUrl` preview, `ConfirmModal`, `PromptModal`), edge-aware `Tooltip` (`top`, `bottom`, `left`, `right`, `top-start`, `top-end`, `bottom-start`, `bottom-end`, auto-hides on click), numbered pagination (`50` items/page default), and **newest-updated-first sorting** (`{ updatedAt: -1, createdAt: -1 }`) across all listings.
 
 ---
 
@@ -200,6 +231,22 @@ All listing endpoints use numbered pagination defaulting to **`limit=50`** (max 
 | **Reports** | `POST /reports`, `GET /reports`, `GET /reports/:id`, `PATCH /reports/:id` |
 | **Search & Discovery** | `GET /search`, `GET /discover`, `GET /stats/public`, `GET /categories` |
 | **Admin** | `GET /admin/dashboard`, `GET /admin/analytics` (includes `usersByRole` & `communitiesByType`), `GET /admin/users`, `PATCH /admin/users/:id/status`, `PATCH /admin/users/:id/role`, `GET /admin/communities`, `PATCH /admin/communities/:id/approval`, `PATCH /admin/communities/:id/staff`, `GET /admin/posts`, `GET /admin/events`, `GET /admin/reports`, `GET /admin/activity-logs`, `POST /admin/categories`, `PATCH /admin/categories/:id`, `DELETE /admin/categories/:id`, `GET /admin/settings`, `PATCH /admin/settings` |
+
+---
+
+## Email Notifications Matrix
+
+- **Direct Account Emails** (always sent): Email verification on registration & Password reset link on forgot-password.
+- **Role-Based Notification Emails** (subject `[Hometown Hub] <title>`, sent when recipient role allows the type and `notificationPreferences.email !== false` + matching category preference is enabled):
+  - `MEMBERSHIP_REQUEST` → `SUPER_ADMIN` (new community awaiting approval) / `COMMUNITY_ADMIN` & `SUPER_ADMIN` (private community join request) — preference: `memberships`.
+  - `COMMUNITY_APPROVED` / `COMMUNITY_REJECTED` → requester — always on unless global `email` disabled.
+  - `MEMBERSHIP_APPROVED` / `MEMBERSHIP_REJECTED` → member — preference: `memberships`.
+  - `COMMUNITY_ANNOUNCEMENT` → members (up to 100 per announcement) — preference: `announcements`.
+  - `POST_LIKE` → post author — preference: `likes`.
+  - `NEW_COMMENT` / `COMMENT_REPLY` → post / parent comment author — preference: `comments`.
+  - `EVENT_REGISTRATION` / `UPCOMING_EVENT` → attendee — preference: `events`.
+  - `MODERATOR_ACTION` → affected user (post moderated, warning, member **removed**, or promoted/demoted **Community Admin**) — always on unless global `email` disabled.
+  - `REPORT_UPDATE` → reporter — always on unless global `email` disabled.
 
 ---
 

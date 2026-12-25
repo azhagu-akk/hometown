@@ -1,5 +1,5 @@
 import { Server } from 'socket.io';
-import { env } from '../config/env.js';
+import { isOriginAllowed } from '../config/cors.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 import { User } from '../models/index.js';
 import { ACCOUNT_STATUS } from '../constants/enums.js';
@@ -23,7 +23,10 @@ function parseCookieHeader(header = '') {
 export function initSocketServer(httpServer) {
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: env.isDev ? true : env.corsOrigins,
+      origin(origin, callback) {
+        if (isOriginAllowed(origin)) return callback(null, true);
+        return callback(new Error(`Socket origin ${origin} is not allowed by CORS policy`));
+      },
       credentials: true,
     },
     pingTimeout: 60000,
