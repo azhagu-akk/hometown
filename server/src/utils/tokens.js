@@ -47,8 +47,9 @@ export function getCookieOptions({ maxAgeMs } = {}) {
 }
 
 export function setAuthCookies(res, { accessToken, refreshToken }) {
-  res.cookie('accessToken', accessToken, getCookieOptions({ maxAgeMs: 15 * 60 * 1000 }));
-  res.cookie('refreshToken', refreshToken, getCookieOptions({ maxAgeMs: 7 * 24 * 60 * 60 * 1000 }));
+  // Session cookies (no maxAge) so closing the browser automatically clears auth cookies
+  res.cookie('accessToken', accessToken, getCookieOptions());
+  res.cookie('refreshToken', refreshToken, getCookieOptions());
 }
 
 export function clearAuthCookies(res) {

@@ -139,6 +139,8 @@ export function AboutPage() {
             <img
               src={aboutHeroImg}
               alt="Multi-generational hometown community gathering outside a local library courtyard at golden hour"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-72 sm:h-96 object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-5 text-white">
@@ -158,6 +160,8 @@ export function AboutPage() {
             <img
               src={aboutDiasporaImg}
               alt="Daughter connecting on a video call from her city desk with her smiling parents on their hometown veranda"
+              loading="lazy"
+              decoding="async"
               className="w-full h-64 sm:h-80 object-cover"
             />
           </div>
@@ -389,6 +393,8 @@ export function HowItWorksPage() {
             <img
               src={howDiscoverImg}
               alt="Two neighbors discovering hometown communities together on a laptop and smartphone at a bright cafe"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-72 sm:h-96 object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-5 text-white">
@@ -450,6 +456,8 @@ export function HowItWorksPage() {
             <img
               src={howEventsImg}
               alt="Families and elders volunteering together at an outdoor hometown book drive and evening celebration under warm string lights"
+              loading="lazy"
+              decoding="async"
               className="w-full h-72 sm:h-96 object-cover"
             />
           </div>

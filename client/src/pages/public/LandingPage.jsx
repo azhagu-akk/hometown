@@ -71,11 +71,13 @@ export default function LandingPage() {
   const { data: stats } = useQuery({
     queryKey: ['public-stats'],
     queryFn: async () => (await api.get('/stats/public')).data.data,
+    staleTime: 60_000,
   });
 
   const { data: discover, isLoading } = useQuery({
     queryKey: ['public-discover'],
     queryFn: async () => (await api.get('/discover')).data.data,
+    staleTime: 60_000,
   });
 
   const handleSearch = (e) => {
@@ -194,6 +196,8 @@ export default function LandingPage() {
             <img
               src={howDiscoverImg}
               alt="Friends exploring hometown communities on a laptop and smartphone"
+              loading="lazy"
+              decoding="async"
               className="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 text-white">
@@ -207,6 +211,8 @@ export default function LandingPage() {
             <img
               src={howEventsImg}
               alt="Community volunteers organizing an evening book drive and celebration"
+              loading="lazy"
+              decoding="async"
               className="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 text-white">
@@ -262,11 +268,15 @@ export default function LandingPage() {
             <img
               src={aboutHeroImg}
               alt="Multi-generational South Indian community gathering outside a local library"
+              loading="lazy"
+              decoding="async"
               className="w-full h-48 lg:h-full object-cover rounded-2xl"
             />
             <img
               src={aboutDiasporaImg}
               alt="Young woman connecting from her city apartment with parents on a hometown veranda"
+              loading="lazy"
+              decoding="async"
               className="w-full h-48 lg:h-full object-cover rounded-2xl"
             />
           </div>

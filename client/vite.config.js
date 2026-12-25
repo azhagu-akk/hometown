@@ -25,6 +25,16 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       sourcemap: false,
       chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-state': ['@reduxjs/toolkit', 'react-redux', '@tanstack/react-query'],
+            'vendor-realtime': ['socket.io-client', 'axios'],
+            'vendor-charts': ['recharts'],
+          },
+        },
+      },
     },
     test: {
       globals: true,
