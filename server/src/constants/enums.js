@@ -1,0 +1,154 @@
+export const ROLES = Object.freeze({
+  USER: 'USER',
+  MODERATOR: 'MODERATOR',
+  COMMUNITY_ADMIN: 'COMMUNITY_ADMIN',
+  SUPER_ADMIN: 'SUPER_ADMIN',
+});
+
+export const ACCOUNT_STATUS = Object.freeze({
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  PENDING: 'PENDING',
+});
+
+export const COMMUNITY_TYPES = Object.freeze({
+  VILLAGE: 'VILLAGE',
+  TOWN: 'TOWN',
+  CITY: 'CITY',
+  DISTRICT: 'DISTRICT',
+  REGIONAL: 'REGIONAL',
+});
+
+export const COMMUNITY_VISIBILITY = Object.freeze({
+  PUBLIC: 'PUBLIC',
+  PRIVATE: 'PRIVATE',
+});
+
+export const COMMUNITY_APPROVAL = Object.freeze({
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  ARCHIVED: 'ARCHIVED',
+});
+
+export const MEMBERSHIP_ROLES = Object.freeze({
+  MEMBER: 'MEMBER',
+  MODERATOR: 'MODERATOR',
+  ADMIN: 'ADMIN',
+});
+
+export const MEMBERSHIP_STATUS = Object.freeze({
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  LEFT: 'LEFT',
+  REMOVED: 'REMOVED',
+});
+
+export const POST_TYPES = Object.freeze({
+  GENERAL: 'GENERAL',
+  ANNOUNCEMENT: 'ANNOUNCEMENT',
+  QUESTION: 'QUESTION',
+  DISCUSSION: 'DISCUSSION',
+  LOCAL_NEWS: 'LOCAL_NEWS',
+  CULTURAL: 'CULTURAL',
+  EVENT_UPDATE: 'EVENT_UPDATE',
+  INITIATIVE: 'INITIATIVE',
+});
+
+export const MODERATION_STATUS = Object.freeze({
+  ACTIVE: 'ACTIVE',
+  HIDDEN: 'HIDDEN',
+  REMOVED: 'REMOVED',
+});
+
+export const EVENT_CATEGORIES = Object.freeze([
+  'Cultural Festival',
+  'Village Celebration',
+  'Community Meeting',
+  'Sports Event',
+  'Educational Program',
+  'Blood Donation Camp',
+  'Social Service',
+  'Religious & Traditional',
+  'Local Competition',
+  'Other',
+]);
+
+export const EVENT_STATUS = Object.freeze({
+  UPCOMING: 'UPCOMING',
+  ONGOING: 'ONGOING',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+});
+
+export const REGISTRATION_STATUS = Object.freeze({
+  REGISTERED: 'REGISTERED',
+  CANCELLED: 'CANCELLED',
+  ATTENDED: 'ATTENDED',
+});
+
+export const NOTIFICATION_TYPES = Object.freeze({
+  NEW_POST: 'NEW_POST',
+  NEW_COMMENT: 'NEW_COMMENT',
+  COMMENT_REPLY: 'COMMENT_REPLY',
+  POST_LIKE: 'POST_LIKE',
+  MEMBERSHIP_APPROVED: 'MEMBERSHIP_APPROVED',
+  MEMBERSHIP_REJECTED: 'MEMBERSHIP_REJECTED',
+  MEMBERSHIP_REQUEST: 'MEMBERSHIP_REQUEST',
+  COMMUNITY_ANNOUNCEMENT: 'COMMUNITY_ANNOUNCEMENT',
+  COMMUNITY_APPROVED: 'COMMUNITY_APPROVED',
+  COMMUNITY_REJECTED: 'COMMUNITY_REJECTED',
+  UPCOMING_EVENT: 'UPCOMING_EVENT',
+  EVENT_REGISTRATION: 'EVENT_REGISTRATION',
+  COMMUNITY_INVITATION: 'COMMUNITY_INVITATION',
+  MODERATOR_ACTION: 'MODERATOR_ACTION',
+  REPORT_UPDATE: 'REPORT_UPDATE',
+});
+
+export const REPORT_ENTITY_TYPES = Object.freeze({
+  POST: 'POST',
+  COMMENT: 'COMMENT',
+  USER: 'USER',
+  COMMUNITY: 'COMMUNITY',
+  EVENT: 'EVENT',
+});
+
+export const REPORT_REASONS = Object.freeze({
+  SPAM: 'SPAM',
+  HARASSMENT: 'HARASSMENT',
+  HATE_SPEECH: 'HATE_SPEECH',
+  FALSE_INFO: 'FALSE_INFO',
+  INAPPROPRIATE: 'INAPPROPRIATE',
+  IMPERSONATION: 'IMPERSONATION',
+  OTHER: 'OTHER',
+});
+
+export const REPORT_STATUS = Object.freeze({
+  PENDING: 'PENDING',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  RESOLVED: 'RESOLVED',
+  DISMISSED: 'DISMISSED',
+});
+
+export const CATEGORY_SCOPES = Object.freeze({
+  COMMUNITY: 'COMMUNITY',
+  POST: 'POST',
+  EVENT: 'EVENT',
+  GENERAL: 'GENERAL',
+});
+
+export const CATEGORY_SCOPE_COLORS = Object.freeze({
+  POST: '#0284c7',
+  COMMUNITY: '#059669',
+  EVENT: '#ea580c',
+  GENERAL: '#7c3aed',
+});
+
+export const ALLOWED_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]);
