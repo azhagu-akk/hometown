@@ -265,20 +265,28 @@ export default function DashboardLayout() {
           </Link>
         )}
 
-        <Tooltip content="Sign out of your account" position={isRail ? 'right' : 'top'} className={isRail ? '' : 'w-full'}>
+        {isRail ? (
+          <Tooltip content="Sign out of your account" position="right">
+            <button
+              type="button"
+              onClick={() => setSignOutOpen(true)}
+              aria-label="Log out"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+            </button>
+          </Tooltip>
+        ) : (
           <button
             type="button"
             onClick={() => setSignOutOpen(true)}
             aria-label="Log out"
-            className={cn(
-              'flex items-center rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer',
-              isRail ? 'h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2'
-            )}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!isRail && <span>Log out</span>}
+            <span>Log out</span>
           </button>
-        </Tooltip>
+        )}
       </div>
     </div>
   );
@@ -310,7 +318,7 @@ export default function DashboardLayout() {
 
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 h-16 border-b border-border bg-surface/90 backdrop-blur-md px-3 sm:px-5 lg:px-6 flex items-center gap-2 sm:gap-3">
+        <header className="sticky top-0 z-30 h-16 border-b border-border bg-surface/90 backdrop-blur-md px-3 sm:px-5 lg:px-6 flex items-center gap-2 sm:gap-3">
           <Tooltip content="Open navigation menu" position="bottom">
             <button
               type="button"

@@ -166,7 +166,7 @@ export default function PostComposer({ communities = [], defaultCommunityId = ''
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card-base p-4 sm:p-5 space-y-3 relative z-20">
+    <form onSubmit={handleSubmit} className="card-base p-4 sm:p-5 space-y-3 relative z-10">
       <div className="flex items-start gap-3">
         <Avatar src={user?.profileImage?.url} name={user?.fullName} />
         <div className="flex-1 space-y-2.5 min-w-0">
@@ -265,21 +265,17 @@ export default function PostComposer({ communities = [], defaultCommunityId = ''
             <CustomSelect size="sm" value={category} onChange={setCategory} options={postCategories} searchable />
           </div>
 
-          <Tooltip content="Attach up to 5 images">
-            <label className="inline-flex items-center gap-1.5 rounded-xl border border-border px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-muted cursor-pointer shrink-0">
-              <ImagePlus className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-              <span>Photos</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={handleFileChange} className="hidden" />
-            </label>
-          </Tooltip>
+          <label className="inline-flex items-center gap-1.5 rounded-xl border border-border px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-muted cursor-pointer shrink-0">
+            <ImagePlus className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+            <span>Photos</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={handleFileChange} className="hidden" />
+          </label>
         </div>
 
-        <Tooltip content={`Publish ${activeConfig.label.toLowerCase()} to selected community`} className="w-full sm:w-auto">
-          <button type="submit" disabled={submitting} className="btn-primary !py-2 !px-4 !text-xs w-full sm:w-auto">
-            {submitting ? <Spinner size="sm" className="text-white" /> : <Send className="h-3.5 w-3.5" />}
-            Publish
-          </button>
-        </Tooltip>
+        <button type="submit" disabled={submitting} className="btn-primary !py-2 !px-4 !text-xs w-full sm:w-auto">
+          {submitting ? <Spinner size="sm" className="text-white" /> : <Send className="h-3.5 w-3.5" />}
+          Publish
+        </button>
       </div>
     </form>
   );

@@ -70,16 +70,12 @@ export default function ReportModal({ open, onClose, entityType, entityId, commu
             />
           </div>
           <div className="flex justify-end gap-2">
-            <Tooltip content="Cancel reporting">
-              <button type="button" onClick={onClose} className="btn-secondary">
-                <X className="h-3.5 w-3.5" /> Cancel
-              </button>
-            </Tooltip>
-            <Tooltip content="Send report to moderation team">
-              <button type="submit" disabled={submitting} className="btn-warm">
-                <Flag className="h-3.5 w-3.5" /> {submitting ? 'Submitting...' : 'Submit Report'}
-              </button>
-            </Tooltip>
+            <button type="button" onClick={onClose} className="btn-secondary">
+              <X className="h-3.5 w-3.5" /> Cancel
+            </button>
+            <button type="submit" disabled={submitting} className="btn-warm">
+              <Flag className="h-3.5 w-3.5" /> {submitting ? 'Submitting...' : 'Submit Report'}
+            </button>
           </div>
         </form>
       </div>

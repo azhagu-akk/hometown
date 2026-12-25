@@ -100,26 +100,22 @@ export default function CommentSection({ postId, onCountChange }) {
                   <p className="text-sm text-fg mt-0.5 whitespace-pre-wrap">{comment.content}</p>
                   <div className="flex items-center gap-3 mt-1.5 text-[11px] text-fg-muted">
                     {isAuthenticated && (
-                      <Tooltip content="Reply to comment">
-                        <button
-                          type="button"
-                          onClick={() => setReplyingTo(replyingTo === comment._id ? null : comment._id)}
-                          className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <CornerDownRight className="h-3 w-3" /> Reply
-                        </button>
-                      </Tooltip>
+                      <button
+                        type="button"
+                        onClick={() => setReplyingTo(replyingTo === comment._id ? null : comment._id)}
+                        className="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <CornerDownRight className="h-3 w-3" /> Reply
+                      </button>
                     )}
                     {user && (String(user._id) === String(comment.author?._id) || user.role === 'SUPER_ADMIN') && (
-                      <Tooltip content="Delete comment">
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(comment._id)}
-                          className="hover:text-red-600 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Trash2 className="h-3 w-3" /> Delete
-                        </button>
-                      </Tooltip>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(comment._id)}
+                        className="hover:text-red-600 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
                     )}
                   </div>
                 </div>
@@ -147,15 +143,13 @@ export default function CommentSection({ postId, onCountChange }) {
                     placeholder={`Reply to ${comment.author?.fullName}...`}
                     className="input-field !py-1.5 !text-xs"
                   />
-                  <Tooltip content="Send reply">
-                    <button
-                      type="button"
-                      onClick={() => handleReply(comment._id)}
-                      className="btn-primary !py-1.5 !px-3 !text-xs"
-                    >
-                      <Send className="h-3 w-3" /> Reply
-                    </button>
-                  </Tooltip>
+                  <button
+                    type="button"
+                    onClick={() => handleReply(comment._id)}
+                    className="btn-primary !py-1.5 !px-3 !text-xs"
+                  >
+                    <Send className="h-3 w-3" /> Reply
+                  </button>
                 </div>
               )}
             </div>

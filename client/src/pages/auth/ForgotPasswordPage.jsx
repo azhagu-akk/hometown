@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Mail } from 'lucide-react';
 import api from '../../services/api.js';
-import { BrandLogo, Tooltip } from '../../components/common/UI.jsx';
+import { BrandLogo } from '../../components/common/UI.jsx';
 import { getErrorMessage } from '../../utils/formatters.js';
 
 export default function ForgotPasswordPage() {
@@ -58,12 +58,10 @@ export default function ForgotPasswordPage() {
               className="input-field"
               required
             />
-            <Tooltip content="Send password reset instructions" className="w-full">
-              <button type="submit" disabled={loading} className="btn-primary w-full">
-                <Mail className="h-4 w-4" />
-                {loading ? 'Sending...' : 'Send Reset Link'}
-              </button>
-            </Tooltip>
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              <Mail className="h-4 w-4" />
+              {loading ? 'Sending...' : 'Send Reset Link'}
+            </button>
           </form>
         )}
 

@@ -5,7 +5,6 @@ import { Bell, Lock, Save, Shield } from 'lucide-react';
 import api from '../../services/api.js';
 import { setUser } from '../../store/slices/authSlice.js';
 import { PasswordInput, ToggleSwitch } from '../../components/common/Controls.jsx';
-import { Tooltip } from '../../components/common/UI.jsx';
 import { getErrorMessage } from '../../utils/formatters.js';
 
 export default function SettingsPage() {
@@ -64,11 +63,9 @@ export default function SettingsPage() {
           <ToggleSwitch label="Show my occupation" checked={privacy.showOccupation} onChange={(v) => setPrivacy({ ...privacy, showOccupation: v })} />
           <ToggleSwitch label="Show my name in public event attendee lists" checked={privacy.showInEventAttendees} onChange={(v) => setPrivacy({ ...privacy, showInEventAttendees: v })} />
         </div>
-        <Tooltip content="Save your visibility settings">
-          <button type="button" onClick={savePrivacy} className="btn-primary !text-xs">
-            <Save className="h-3.5 w-3.5" /> Save Privacy Settings
-          </button>
-        </Tooltip>
+        <button type="button" onClick={savePrivacy} className="btn-primary !text-xs">
+          <Save className="h-3.5 w-3.5" /> Save Privacy Settings
+        </button>
       </section>
 
       <section className="card-base p-6 space-y-3">
@@ -82,11 +79,9 @@ export default function SettingsPage() {
           <ToggleSwitch label="Announcements" checked={prefs.announcements} onChange={(v) => setPrefs({ ...prefs, announcements: v })} />
           <ToggleSwitch label="Event reminders & confirmations" checked={prefs.events} onChange={(v) => setPrefs({ ...prefs, events: v })} />
         </div>
-        <Tooltip content="Save your notification preferences">
-          <button type="button" onClick={savePrefs} className="btn-primary !text-xs">
-            <Save className="h-3.5 w-3.5" /> Save Notification Preferences
-          </button>
-        </Tooltip>
+        <button type="button" onClick={savePrefs} className="btn-primary !text-xs">
+          <Save className="h-3.5 w-3.5" /> Save Notification Preferences
+        </button>
       </section>
 
       <section className="card-base p-6 space-y-4">
@@ -108,11 +103,9 @@ export default function SettingsPage() {
             autoComplete="new-password"
             required
           />
-          <Tooltip content="Update your account password">
-            <button type="submit" className="btn-secondary !text-xs">
-              <Lock className="h-3.5 w-3.5" /> Update Password
-            </button>
-          </Tooltip>
+          <button type="submit" className="btn-secondary !text-xs">
+            <Lock className="h-3.5 w-3.5" /> Update Password
+          </button>
         </form>
       </section>
     </div>

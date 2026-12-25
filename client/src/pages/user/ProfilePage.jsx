@@ -85,15 +85,13 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <Tooltip content={editing ? 'Discard unsaved edits' : 'Edit your profile details'}>
-              <button
-                type="button"
-                onClick={() => setEditing((v) => !v)}
-                className="btn-secondary !text-xs"
-              >
-                {editing ? <><X className="h-3.5 w-3.5" /> Cancel</> : <><Pencil className="h-3.5 w-3.5" /> Edit Profile</>}
-              </button>
-            </Tooltip>
+            <button
+              type="button"
+              onClick={() => setEditing((v) => !v)}
+              className="btn-secondary !text-xs"
+            >
+              {editing ? <><X className="h-3.5 w-3.5" /> Cancel</> : <><Pencil className="h-3.5 w-3.5" /> Edit Profile</>}
+            </button>
           </div>
 
           {!editing ? (
@@ -164,11 +162,9 @@ export default function ProfilePage() {
                   <input value={form.interests} onChange={(e) => setForm({ ...form, interests: e.target.value })} placeholder="Culture, Education, Sports" className="input-field" />
                 </div>
               </div>
-              <Tooltip content="Save profile updates">
-                <button type="submit" disabled={saving} className="btn-primary">
-                  <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
-                </button>
-              </Tooltip>
+              <button type="submit" disabled={saving} className="btn-primary">
+                <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
+              </button>
             </form>
           )}
         </div>

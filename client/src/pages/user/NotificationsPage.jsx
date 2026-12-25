@@ -100,20 +100,16 @@ export default function NotificationsPage() {
               />
             </div>
           )}
-          <Tooltip content="Toggle unread notifications filter">
-            <button
-              type="button"
-              onClick={() => { setUnreadOnly((v) => !v); setPage(1); }}
-              className={`btn-secondary !text-xs !py-1.5 ${unreadOnly ? '!border-emerald-600 !text-emerald-700' : ''}`}
-            >
-              <Filter className="h-3.5 w-3.5" /> {unreadOnly ? 'Showing Unread' : 'Unread Only'}
-            </button>
-          </Tooltip>
-          <Tooltip content="Mark every notification as read">
-            <button type="button" onClick={markAllRead} className="btn-primary !text-xs !py-1.5">
-              <CheckCheck className="h-4 w-4" /> Mark all read
-            </button>
-          </Tooltip>
+          <button
+            type="button"
+            onClick={() => { setUnreadOnly((v) => !v); setPage(1); }}
+            className={`btn-secondary !text-xs !py-1.5 ${unreadOnly ? '!border-emerald-600 !text-emerald-700' : ''}`}
+          >
+            <Filter className="h-3.5 w-3.5" /> {unreadOnly ? 'Showing Unread' : 'Unread Only'}
+          </button>
+          <button type="button" onClick={markAllRead} className="btn-primary !text-xs !py-1.5">
+            <CheckCheck className="h-4 w-4" /> Mark all read
+          </button>
         </div>
       </div>
 

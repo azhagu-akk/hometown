@@ -349,16 +349,14 @@ export default function CreateCommunityPage() {
                   Optional guidelines shown inside the community’s <strong>About & Rules</strong> tab.
                 </p>
               </div>
-              <Tooltip content={form.rules.length >= 20 ? 'Maximum 20 rules reached' : 'Add a community rule'} position="left">
-                <button
-                  type="button"
-                  disabled={form.rules.length >= 20}
-                  onClick={addRule}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add Rule
-                </button>
-              </Tooltip>
+              <button
+                type="button"
+                disabled={form.rules.length >= 20}
+                onClick={addRule}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Rule
+              </button>
             </div>
 
             {form.rules.length === 0 ? (
@@ -405,23 +403,19 @@ export default function CreateCommunityPage() {
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-border">
-          <Tooltip content="Cancel and go back" className="w-full sm:w-auto">
-            <button type="button" onClick={() => navigate(-1)} className="btn-secondary w-full sm:w-auto">
-              <X className="h-3.5 w-3.5" /> Cancel
-            </button>
-          </Tooltip>
-          <Tooltip content={isSuperAdmin ? 'Publish community immediately' : 'Send request to Super Admin for review'} className="w-full sm:w-auto">
-            <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
-              <Send className="h-3.5 w-3.5" />
-              {submitting
-                ? isSuperAdmin
-                  ? 'Creating...'
-                  : 'Submitting...'
-                : isSuperAdmin
-                  ? 'Create & Publish'
-                  : 'Submit for Approval'}
-            </button>
-          </Tooltip>
+          <button type="button" onClick={() => navigate(-1)} className="btn-secondary w-full sm:w-auto">
+            <X className="h-3.5 w-3.5" /> Cancel
+          </button>
+          <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
+            <Send className="h-3.5 w-3.5" />
+            {submitting
+              ? isSuperAdmin
+                ? 'Creating...'
+                : 'Submitting...'
+              : isSuperAdmin
+                ? 'Create & Publish'
+                : 'Submit for Approval'}
+          </button>
         </div>
       </form>
     </div>

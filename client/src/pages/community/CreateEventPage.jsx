@@ -6,7 +6,6 @@ import { CalendarPlus, Send, X } from 'lucide-react';
 import api from '../../services/api.js';
 import { useCategories } from '../../hooks/useCategories.js';
 import { CustomDatePicker, CustomSelect, FileDropzone } from '../../components/common/Controls.jsx';
-import { Tooltip } from '../../components/common/UI.jsx';
 import { getErrorMessage } from '../../utils/formatters.js';
 
 export default function CreateEventPage() {
@@ -153,16 +152,12 @@ export default function CreateEventPage() {
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Tooltip content="Cancel and go back">
-            <button type="button" onClick={() => navigate(-1)} className="btn-secondary">
-              <X className="h-3.5 w-3.5" /> Cancel
-            </button>
-          </Tooltip>
-          <Tooltip content="Publish event to community">
-            <button type="submit" disabled={submitting} className="btn-warm">
-              <Send className="h-3.5 w-3.5" /> {submitting ? 'Publishing...' : 'Publish Event'}
-            </button>
-          </Tooltip>
+          <button type="button" onClick={() => navigate(-1)} className="btn-secondary">
+            <X className="h-3.5 w-3.5" /> Cancel
+          </button>
+          <button type="submit" disabled={submitting} className="btn-warm">
+            <Send className="h-3.5 w-3.5" /> {submitting ? 'Publishing...' : 'Publish Event'}
+          </button>
         </div>
       </form>
     </div>

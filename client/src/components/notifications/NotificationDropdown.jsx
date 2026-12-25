@@ -97,15 +97,13 @@ export default function NotificationDropdown({ placement = 'down', buttonClassNa
               )}
             </div>
             {unreadCount > 0 && (
-              <Tooltip content="Mark all as read" position="left">
-                <button
-                  type="button"
-                  onClick={markAllRead}
-                  className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <CheckCheck className="h-3.5 w-3.5" /> Mark all
-                </button>
-              </Tooltip>
+              <button
+                type="button"
+                onClick={markAllRead}
+                className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <CheckCheck className="h-3.5 w-3.5" /> Mark all
+              </button>
             )}
           </div>
           <div className="max-h-72 overflow-y-auto divide-y divide-border">

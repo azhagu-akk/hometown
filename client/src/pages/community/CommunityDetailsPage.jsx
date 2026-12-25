@@ -192,48 +192,40 @@ export default function CommunityDetailsPage() {
             <div className="flex items-center gap-2 flex-wrap w-full md:w-auto md:justify-end shrink-0">
               {isAdmin && (
                 <>
-                  <Tooltip content="Edit community details & rules">
-                    <button
-                      type="button"
-                      onClick={() => setEditOpen(true)}
-                      className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
-                    >
-                      <Pencil className="h-3.5 w-3.5" /> Edit
-                    </button>
-                  </Tooltip>
-                  <Tooltip content="Open member & request management">
-                    <Link
-                      to={`/communities/${community.slug}/manage`}
-                      className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
-                    >
-                      <Settings className="h-4 w-4" /> Manage Hub
-                    </Link>
-                  </Tooltip>
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <Link
+                    to={`/communities/${community.slug}/manage`}
+                    className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
+                  >
+                    <Settings className="h-4 w-4" /> Manage Hub
+                  </Link>
                 </>
               )}
               {isMember ? (
-                <Tooltip content="Leave this community">
-                  <button
-                    type="button"
-                    onClick={() => setLeaveOpen(true)}
-                    className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
-                  >
-                    <LogOut className="h-4 w-4" /> Leave
-                  </button>
-                </Tooltip>
+                <button
+                  type="button"
+                  onClick={() => setLeaveOpen(true)}
+                  className="btn-secondary !py-2 !px-3.5 !text-xs flex-1 sm:flex-none"
+                >
+                  <LogOut className="h-4 w-4" /> Leave
+                </button>
               ) : isPending ? (
                 <Badge variant="amber" className="!py-2 !px-3">Request Pending</Badge>
               ) : (
-                <Tooltip content={community.visibility === 'PRIVATE' ? 'Send a join request' : 'Join this community'}>
-                  <button
-                    type="button"
-                    onClick={handleJoin}
-                    className="btn-warm !py-2 !px-4 !text-xs w-full sm:w-auto"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    {community.visibility === 'PRIVATE' ? 'Request to Join' : 'Join Community'}
-                  </button>
-                </Tooltip>
+                <button
+                  type="button"
+                  onClick={handleJoin}
+                  className="btn-warm !py-2 !px-4 !text-xs w-full sm:w-auto"
+                >
+                  <UserPlus className="h-4 w-4" />
+                  {community.visibility === 'PRIVATE' ? 'Request to Join' : 'Join Community'}
+                </button>
               )}
             </div>
           </div>

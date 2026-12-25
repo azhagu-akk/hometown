@@ -607,11 +607,9 @@ export default function AdminDashboard() {
                 }))}
               />
             </div>
-            <Tooltip content="Create new category (color auto-assigned by scope)">
-              <button type="submit" className="btn-primary !py-2 !text-xs">
-                <Plus className="h-3.5 w-3.5" /> Add Category
-              </button>
-            </Tooltip>
+            <button type="submit" className="btn-primary !py-2 !text-xs">
+              <Plus className="h-3.5 w-3.5" /> Add Category
+            </button>
           </form>
 
           <div className="flex flex-wrap gap-2.5">

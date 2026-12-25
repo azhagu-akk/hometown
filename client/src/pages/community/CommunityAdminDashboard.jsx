@@ -135,11 +135,9 @@ export default function CommunityAdminDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Tooltip content="Edit community details, rules, and banner" position="bottom-end">
-            <button type="button" onClick={() => setEditOpen(true)} className="btn-primary !text-xs shrink-0">
-              <Pencil className="h-3.5 w-3.5" /> Edit Community
-            </button>
-          </Tooltip>
+          <button type="button" onClick={() => setEditOpen(true)} className="btn-primary !text-xs shrink-0">
+            <Pencil className="h-3.5 w-3.5" /> Edit Community
+          </button>
           {canAssignAdmins && (
             <Tooltip content="Delete this community" position="bottom-end">
               <button
@@ -218,34 +216,30 @@ export default function CommunityAdminDashboard() {
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    <Tooltip content="Approve membership request" position="top">
-                      <button
-                        type="button"
-                        onClick={() => updateMember(r._id, { status: 'APPROVED' })}
-                        className="btn-primary !py-1.5 !px-3 !text-xs"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Approve
-                      </button>
-                    </Tooltip>
-                    <Tooltip content="Reject membership request" position="top">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmAction({
-                            membershipId: r._id,
-                            payload: { status: 'REJECTED' },
-                            title: `Reject ${r.user?.fullName}'s request?`,
-                            description: 'They will be notified that their join request was not approved.',
-                            confirmLabel: 'Reject Request',
-                            danger: true,
-                            icon: X,
-                          })
-                        }
-                        className="btn-secondary !py-1.5 !px-3 !text-xs"
-                      >
-                        <X className="h-3.5 w-3.5" /> Reject
-                      </button>
-                    </Tooltip>
+                    <button
+                      type="button"
+                      onClick={() => updateMember(r._id, { status: 'APPROVED' })}
+                      className="btn-primary !py-1.5 !px-3 !text-xs"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmAction({
+                          membershipId: r._id,
+                          payload: { status: 'REJECTED' },
+                          title: `Reject ${r.user?.fullName}'s request?`,
+                          description: 'They will be notified that their join request was not approved.',
+                          confirmLabel: 'Reject Request',
+                          danger: true,
+                          icon: X,
+                        })
+                      }
+                      className="btn-secondary !py-1.5 !px-3 !text-xs"
+                    >
+                      <X className="h-3.5 w-3.5" /> Reject
+                    </button>
                   </div>
                 </div>
               ))
@@ -279,95 +273,87 @@ export default function CommunityAdminDashboard() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant={m.role === 'ADMIN' ? 'orange' : m.role === 'MODERATOR' ? 'blue' : 'neutral'}>{m.role}</Badge>
                   {canAssignAdmins && m.role === 'ADMIN' && adminCount > 1 && (
-                    <Tooltip content="Remove Community Admin role" position="top">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmAction({
+                          membershipId: m._id,
+                          payload: { role: 'MEMBER' },
+                          title: `Remove admin role from ${m.user?.fullName}?`,
+                          description: `They will remain a regular member of ${community.name}.`,
+                          confirmLabel: 'Remove Admin',
+                          danger: false,
+                          icon: ShieldOff,
+                        })
+                      }
+                      className="btn-secondary !py-1.5 !px-2.5 !text-xs"
+                    >
+                      <ShieldOff className="h-3.5 w-3.5" /> Remove Admin
+                    </button>
+                  )}
+                  {m.role !== 'ADMIN' && (
+                    <>
+                      {canAssignAdmins && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmAction({
+                              membershipId: m._id,
+                              payload: { role: 'ADMIN' },
+                              title: `Make ${m.user?.fullName} a Community Admin?`,
+                              description: `They will be able to manage members, requests, rules, settings, and moderators in ${community.name}.`,
+                              confirmLabel: 'Make Admin',
+                              danger: false,
+                              icon: Crown,
+                            })
+                          }
+                          className="btn-secondary !py-1.5 !px-2.5 !text-xs"
+                        >
+                          <Crown className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" /> Make Admin
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() =>
                           setConfirmAction({
                             membershipId: m._id,
-                            payload: { role: 'MEMBER' },
-                            title: `Remove admin role from ${m.user?.fullName}?`,
-                            description: `They will remain a regular member of ${community.name}.`,
-                            confirmLabel: 'Remove Admin',
+                            payload: { role: m.role === 'MODERATOR' ? 'MEMBER' : 'MODERATOR' },
+                            title: m.role === 'MODERATOR'
+                              ? `Remove moderator role from ${m.user?.fullName}?`
+                              : `Promote ${m.user?.fullName} to Moderator?`,
+                            description: m.role === 'MODERATOR'
+                              ? 'They will return to standard member permissions.'
+                              : 'Moderators can review reported content and help manage discussions.',
+                            confirmLabel: m.role === 'MODERATOR' ? 'Remove Mod' : 'Promote to Mod',
                             danger: false,
-                            icon: ShieldOff,
+                            icon: m.role === 'MODERATOR' ? ShieldOff : Shield,
                           })
                         }
                         className="btn-secondary !py-1.5 !px-2.5 !text-xs"
                       >
-                        <ShieldOff className="h-3.5 w-3.5" /> Remove Admin
+                        {m.role === 'MODERATOR' ? (
+                          <><ShieldOff className="h-3.5 w-3.5" /> Remove Mod</>
+                        ) : (
+                          <><Shield className="h-3.5 w-3.5 text-sky-600" /> Make Mod</>
+                        )}
                       </button>
-                    </Tooltip>
-                  )}
-                  {m.role !== 'ADMIN' && (
-                    <>
-                      {canAssignAdmins && (
-                        <Tooltip content="Promote member to Community Admin" position="top">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirmAction({
-                                membershipId: m._id,
-                                payload: { role: 'ADMIN' },
-                                title: `Make ${m.user?.fullName} a Community Admin?`,
-                                description: `They will be able to manage members, requests, rules, settings, and moderators in ${community.name}.`,
-                                confirmLabel: 'Make Admin',
-                                danger: false,
-                                icon: Crown,
-                              })
-                            }
-                            className="btn-secondary !py-1.5 !px-2.5 !text-xs"
-                          >
-                            <Crown className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" /> Make Admin
-                          </button>
-                        </Tooltip>
-                      )}
-                      <Tooltip content={m.role === 'MODERATOR' ? 'Demote moderator to member' : 'Promote member to moderator'} position="top">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({
-                              membershipId: m._id,
-                              payload: { role: m.role === 'MODERATOR' ? 'MEMBER' : 'MODERATOR' },
-                              title: m.role === 'MODERATOR'
-                                ? `Remove moderator role from ${m.user?.fullName}?`
-                                : `Promote ${m.user?.fullName} to Moderator?`,
-                              description: m.role === 'MODERATOR'
-                                ? 'They will return to standard member permissions.'
-                                : 'Moderators can review reported content and help manage discussions.',
-                              confirmLabel: m.role === 'MODERATOR' ? 'Remove Mod' : 'Promote to Mod',
-                              danger: false,
-                              icon: m.role === 'MODERATOR' ? ShieldOff : Shield,
-                            })
-                          }
-                          className="btn-secondary !py-1.5 !px-2.5 !text-xs"
-                        >
-                          {m.role === 'MODERATOR' ? (
-                            <><ShieldOff className="h-3.5 w-3.5" /> Remove Mod</>
-                          ) : (
-                            <><Shield className="h-3.5 w-3.5 text-sky-600" /> Make Mod</>
-                          )}
-                        </button>
-                      </Tooltip>
-                      <Tooltip content="Remove member from community">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({
-                              membershipId: m._id,
-                              payload: { status: 'REMOVED' },
-                              title: `Remove ${m.user?.fullName}?`,
-                              description: `They will lose access to ${community.name} until they rejoin.`,
-                              confirmLabel: 'Remove Member',
-                              danger: true,
-                              icon: UserMinus,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                        >
-                          <UserMinus className="h-3.5 w-3.5" /> Remove
-                        </button>
-                      </Tooltip>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmAction({
+                            membershipId: m._id,
+                            payload: { status: 'REMOVED' },
+                            title: `Remove ${m.user?.fullName}?`,
+                            description: `They will lose access to ${community.name} until they rejoin.`,
+                            confirmLabel: 'Remove Member',
+                            danger: true,
+                            icon: UserMinus,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      >
+                        <UserMinus className="h-3.5 w-3.5" /> Remove
+                      </button>
                     </>
                   )}
                 </div>

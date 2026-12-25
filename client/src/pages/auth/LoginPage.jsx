@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { LogIn } from 'lucide-react';
 import { loginThunk } from '../../store/slices/authSlice.js';
-import { BrandLogo, Spinner, Tooltip } from '../../components/common/UI.jsx';
+import { BrandLogo, Spinner } from '../../components/common/UI.jsx';
 import { PasswordInput } from '../../components/common/Controls.jsx';
 
 const schema = z.object({
@@ -74,12 +74,10 @@ export default function LoginPage() {
             {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password.message}</p>}
           </div>
 
-          <Tooltip content="Sign in to your Hometown Hub account" className="w-full">
-            <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5">
-              {loading ? <Spinner size="sm" className="text-white" /> : <LogIn className="h-4 w-4" />}
-              Sign In
-            </button>
-          </Tooltip>
+          <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5">
+            {loading ? <Spinner size="sm" className="text-white" /> : <LogIn className="h-4 w-4" />}
+            Sign In
+          </button>
         </form>
 
         {demoAccounts.length > 0 && (

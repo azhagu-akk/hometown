@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { Calendar, CheckCircle2, Clock, Flag, MapPin, Users, XCircle } from 'lucide-react';
 import api from '../../services/api.js';
 import ReportModal from '../../components/modals/ReportModal.jsx';
-import { Avatar, Badge, ConfirmModal, EmptyState, PageLoader, Tooltip } from '../../components/common/UI.jsx';
+import { Avatar, Badge, ConfirmModal, EmptyState, PageLoader } from '../../components/common/UI.jsx';
 import { formatDate, getErrorMessage } from '../../utils/formatters.js';
 
 export default function EventDetailsPage() {
@@ -205,44 +205,36 @@ export default function EventDetailsPage() {
                   <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2 font-medium">
                     <CheckCircle2 className="h-4 w-4 shrink-0" /> You are registered!
                   </div>
-                  <Tooltip content="Cancel your event registration" className="w-full">
-                    <button type="button" disabled={busy} onClick={() => setCancelRegOpen(true)} className="btn-secondary w-full !text-xs">
-                      <XCircle className="h-3.5 w-3.5" /> Cancel Registration
-                    </button>
-                  </Tooltip>
+                  <button type="button" disabled={busy} onClick={() => setCancelRegOpen(true)} className="btn-secondary w-full !text-xs">
+                    <XCircle className="h-3.5 w-3.5" /> Cancel Registration
+                  </button>
                 </div>
               ) : (
-                <Tooltip content={isFull ? 'Maximum participant capacity reached' : 'Reserve your spot now'} className="w-full">
-                  <button
-                    type="button"
-                    disabled={busy || isFull}
-                    onClick={handleRegister}
-                    className="btn-warm w-full"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {isFull ? 'Capacity Reached' : busy ? 'Registering...' : 'Register for Event'}
-                  </button>
-                </Tooltip>
+                <button
+                  type="button"
+                  disabled={busy || isFull}
+                  onClick={handleRegister}
+                  className="btn-warm w-full"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  {isFull ? 'Capacity Reached' : busy ? 'Registering...' : 'Register for Event'}
+                </button>
               )}
 
               {(isOrganizer || user?.role === 'SUPER_ADMIN') && event.status === 'UPCOMING' && (
-                <Tooltip content="Cancel this event for all attendees" className="w-full">
-                  <button type="button" onClick={() => setCancelOpen(true)} className="w-full inline-flex items-center justify-center gap-1.5 text-xs text-red-600 hover:underline cursor-pointer pt-1">
-                    <XCircle className="h-3.5 w-3.5" /> Cancel Event
-                  </button>
-                </Tooltip>
+                <button type="button" onClick={() => setCancelOpen(true)} className="w-full inline-flex items-center justify-center gap-1.5 text-xs text-red-600 hover:underline cursor-pointer pt-1">
+                  <XCircle className="h-3.5 w-3.5" /> Cancel Event
+                </button>
               )}
 
               {isAuthenticated && (
-                <Tooltip content="Report this event to moderators" className="w-full">
-                  <button
-                    type="button"
-                    onClick={() => setReportOpen(true)}
-                    className="w-full flex items-center justify-center gap-1.5 text-xs text-fg-muted hover:text-orange-600 cursor-pointer pt-1"
-                  >
-                    <Flag className="h-3.5 w-3.5" /> Report Event
-                  </button>
-                </Tooltip>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="w-full flex items-center justify-center gap-1.5 text-xs text-fg-muted hover:text-orange-600 cursor-pointer pt-1"
+                >
+                  <Flag className="h-3.5 w-3.5" /> Report Event
+                </button>
               )}
             </div>
 

@@ -6,7 +6,7 @@ import api from '../../services/api.js';
 import StatCard from '../../components/cards/StatCard.jsx';
 import CommunityCard from '../../components/cards/CommunityCard.jsx';
 import EventCard from '../../components/cards/EventCard.jsx';
-import { SkeletonCard, Tooltip } from '../../components/common/UI.jsx';
+import { SkeletonCard } from '../../components/common/UI.jsx';
 
 export default function DashboardOverview() {
   const { user } = useSelector((state) => state.auth);
@@ -48,19 +48,15 @@ export default function DashboardOverview() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Tooltip content="View latest hometown posts">
-            <Link to="/feed" className="btn-warm !text-xs">
-              <MessageSquare className="h-4 w-4" /> Open Feed
-            </Link>
-          </Tooltip>
-          <Tooltip content={user?.role === 'SUPER_ADMIN' ? 'Create and publish a community' : 'Request a new hometown community'}>
-            <Link
-              to="/communities/new"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Plus className="h-4 w-4" /> {user?.role === 'SUPER_ADMIN' ? 'Create Community' : 'Request Community'}
-            </Link>
-          </Tooltip>
+          <Link to="/feed" className="btn-warm !text-xs">
+            <MessageSquare className="h-4 w-4" /> Open Feed
+          </Link>
+          <Link
+            to="/communities/new"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+          >
+            <Plus className="h-4 w-4" /> {user?.role === 'SUPER_ADMIN' ? 'Create Community' : 'Request Community'}
+          </Link>
         </div>
       </div>
 
@@ -74,11 +70,9 @@ export default function DashboardOverview() {
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-lg sm:text-xl font-bold text-fg">Recommended for Your Roots</h2>
-          <Tooltip content="Browse all communities">
-            <Link to="/discover" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0">
-              Explore all <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </Tooltip>
+          <Link to="/discover" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0">
+            Explore all <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {recLoading ? (
@@ -100,11 +94,9 @@ export default function DashboardOverview() {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg sm:text-xl font-bold text-fg">Your Registered Events</h2>
-            <Tooltip content="View all your events">
-              <Link to="/my-events" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0">
-                Manage all <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Tooltip>
+            <Link to="/my-events" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0">
+              Manage all <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {myEvents.slice(0, 4).map((ev) => <EventCard key={ev._id} event={ev} />)}

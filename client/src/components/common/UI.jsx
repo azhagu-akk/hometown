@@ -26,20 +26,18 @@ export function BackButton({ fallback = '/dashboard', label = 'Back', className 
   };
 
   return (
-    <Tooltip content={`Go back to previous page`} position="right">
-      <button
-        type="button"
-        onClick={handleBack}
-        aria-label="Go back"
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-muted hover:border-emerald-500/40 transition-colors cursor-pointer shrink-0',
-          className
-        )}
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>{label}</span>
-      </button>
-    </Tooltip>
+    <button
+      type="button"
+      onClick={handleBack}
+      aria-label="Go back"
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-muted hover:border-emerald-500/40 transition-colors cursor-pointer shrink-0',
+        className
+      )}
+    >
+      <ArrowLeft className="h-3.5 w-3.5" />
+      <span>{label}</span>
+    </button>
   );
 }
 

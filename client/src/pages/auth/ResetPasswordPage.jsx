@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Lock } from 'lucide-react';
 import api from '../../services/api.js';
-import { BrandLogo, Tooltip } from '../../components/common/UI.jsx';
+import { BrandLogo } from '../../components/common/UI.jsx';
 import { PasswordInput } from '../../components/common/Controls.jsx';
 import { getErrorMessage } from '../../utils/formatters.js';
 
@@ -51,11 +51,9 @@ export default function ResetPasswordPage() {
             autoComplete="new-password"
             required
           />
-          <Tooltip content="Save your new password" className="w-full">
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              <Lock className="h-4 w-4" /> {loading ? 'Updating...' : 'Update Password'}
-            </button>
-          </Tooltip>
+          <button type="submit" disabled={loading} className="btn-primary w-full">
+            <Lock className="h-4 w-4" /> {loading ? 'Updating...' : 'Update Password'}
+          </button>
         </form>
         <p className="text-center text-sm text-fg-muted">
           <Link to="/login" className="text-emerald-700 hover:underline">Back to login</Link>

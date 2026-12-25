@@ -312,16 +312,14 @@ export default function EditCommunityModal({ open, community, onClose, onSaved }
               <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Community Rules ({form.rules.length}/20)
               </label>
-              <Tooltip content={form.rules.length >= 20 ? 'Maximum 20 rules reached' : 'Add a new community rule'} position="left">
-                <button
-                  type="button"
-                  disabled={form.rules.length >= 20}
-                  onClick={addRule}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline disabled:opacity-50 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add Rule
-                </button>
-              </Tooltip>
+              <button
+                type="button"
+                disabled={form.rules.length >= 20}
+                onClick={addRule}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Rule
+              </button>
             </div>
             {form.rules.map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-border bg-surface-muted/40 p-3 space-y-2">
@@ -354,17 +352,13 @@ export default function EditCommunityModal({ open, community, onClose, onSaved }
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-            <Tooltip content="Discard changes and close">
-              <button type="button" disabled={saving} onClick={onClose} className="btn-secondary">
-                <X className="h-3.5 w-3.5" /> Cancel
-              </button>
-            </Tooltip>
-            <Tooltip content="Save community updates">
-              <button type="submit" disabled={saving} className="btn-primary">
-                {saving ? <Spinner size="sm" className="text-white" /> : <Save className="h-3.5 w-3.5" />}
-                Save Changes
-              </button>
-            </Tooltip>
+            <button type="button" disabled={saving} onClick={onClose} className="btn-secondary">
+              <X className="h-3.5 w-3.5" /> Cancel
+            </button>
+            <button type="submit" disabled={saving} className="btn-primary">
+              {saving ? <Spinner size="sm" className="text-white" /> : <Save className="h-3.5 w-3.5" />}
+              Save Changes
+            </button>
           </div>
         </form>
       </div>

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus, Settings, Users } from 'lucide-react';
 import api from '../../services/api.js';
 import CommunityCard from '../../components/cards/CommunityCard.jsx';
-import { Badge, EmptyState, Pagination, SkeletonCard, Tooltip } from '../../components/common/UI.jsx';
+import { Badge, EmptyState, Pagination, SkeletonCard } from '../../components/common/UI.jsx';
 
 export default function MyCommunitiesPage() {
   const { user } = useSelector((state) => state.auth);
@@ -27,11 +27,9 @@ export default function MyCommunitiesPage() {
           <h1 className="font-display text-2xl font-bold text-fg">My Communities</h1>
           <p className="text-sm text-fg-muted">Communities you joined, requested, or created.</p>
         </div>
-        <Tooltip content={isSuperAdmin ? 'Create and publish a community immediately' : 'Submit a new community for Super Admin approval'}>
-          <Link to="/communities/new" className="btn-primary !text-xs">
-            <Plus className="h-4 w-4" /> {communityCtaLabel}
-          </Link>
-        </Tooltip>
+        <Link to="/communities/new" className="btn-primary !text-xs">
+          <Plus className="h-4 w-4" /> {communityCtaLabel}
+        </Link>
       </div>
 
       {isLoading ? (
@@ -58,14 +56,12 @@ export default function MyCommunitiesPage() {
                   {c.myMembership?.role === 'ADMIN' && <Badge variant="emerald">Admin</Badge>}
                 </div>
                 {c.myMembership?.role === 'ADMIN' && c.approvalStatus === 'APPROVED' && (
-                  <Tooltip content={`Manage ${c.name}`}>
-                    <Link
-                      to={`/communities/${c.slug}/manage`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
-                    >
-                      <Settings className="h-3.5 w-3.5" /> Manage
-                    </Link>
-                  </Tooltip>
+                  <Link
+                    to={`/communities/${c.slug}/manage`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
+                  >
+                    <Settings className="h-3.5 w-3.5" /> Manage
+                  </Link>
                 )}
               </div>
             </div>

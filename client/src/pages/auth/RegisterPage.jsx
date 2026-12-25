@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { UserPlus } from 'lucide-react';
 import { registerThunk } from '../../store/slices/authSlice.js';
-import { BrandLogo, Spinner, Tooltip } from '../../components/common/UI.jsx';
+import { BrandLogo, Spinner } from '../../components/common/UI.jsx';
 import { CustomSelect, PasswordInput } from '../../components/common/Controls.jsx';
 import { INDIAN_STATES } from '../../constants/index.js';
 
@@ -114,12 +114,10 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <Tooltip content="Create your free account" className="w-full">
-            <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5">
-              {loading ? <Spinner size="sm" className="text-white" /> : <UserPlus className="h-4 w-4" />}
-              Create Account
-            </button>
-          </Tooltip>
+          <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5">
+            {loading ? <Spinner size="sm" className="text-white" /> : <UserPlus className="h-4 w-4" />}
+            Create Account
+          </button>
         </form>
 
         <p className="text-center text-sm text-fg-muted">
