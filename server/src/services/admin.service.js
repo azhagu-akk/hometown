@@ -36,6 +36,7 @@ function getDaysAgo(days) {
 export async function getDashboardOverview() {
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const thirtyDaysAgo = getDaysAgo(30);
+  const activeCommunityIds = await Community.find({ isDeleted: false }).distinct('_id');
 
   const [
     totalUsers,
@@ -44,6 +45,7 @@ export async function getDashboardOverview() {
     suspendedUsers,
     totalCommunities,
     pendingCommunities,
+    pendingMembershipRequests,
     totalPosts,
     totalEvents,
     totalRegistrations,
@@ -57,6 +59,10 @@ export async function getDashboardOverview() {
     User.countDocuments({ isDeleted: false, accountStatus: ACCOUNT_STATUS.SUSPENDED }),
     Community.countDocuments({ isDeleted: false, approvalStatus: COMMUNITY_APPROVAL.APPROVED }),
     Community.countDocuments({ isDeleted: false, approvalStatus: COMMUNITY_APPROVAL.PENDING }),
+    CommunityMembership.countDocuments({
+      status: MEMBERSHIP_STATUS.PENDING,
+      community: { $in: activeCommunityIds },
+    }),
     Post.countDocuments({ isDeleted: false }),
     Event.countDocuments({ isDeleted: false }),
     EventRegistration.countDocuments({ status: 'REGISTERED' }),
@@ -99,6 +105,7 @@ export async function getDashboardOverview() {
     suspendedUsers,
     totalCommunities,
     pendingCommunities,
+    pendingMembershipRequests,
     totalPosts,
     totalEvents,
     totalEventRegistrations: totalRegistrations,
@@ -273,6 +280,31 @@ export async function adminListCommunities(query = {}) {
       .populate('admins', 'fullName username email')
       .lean(),
     Community.countDocuments(filter),
+  ]);
+
+  return { items, total, page, limit };
+}
+
+export async function adminListPendingMembershipRequests(query = {}) {
+  const { page, limit, skip } = parsePagination(query, { defaultLimit: 50, maxLimit: 100 });
+  const activeCommunityIds = await Community.find({ isDeleted: false }).distinct('_id');
+  const filter = {
+    status: MEMBERSHIP_STATUS.PENDING,
+    community: { $in: activeCommunityIds },
+  };
+  if (query.community) {
+    filter.community = query.community;
+  }
+
+  const [items, total] = await Promise.all([
+    CommunityMembership.find(filter)
+      .sort({ updatedAt: -1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('community', 'name slug locationName district state type visibility')
+      .populate('user', 'fullName username email hometown profileImage')
+      .lean(),
+    CommunityMembership.countDocuments(filter),
   ]);
 
   return { items, total, page, limit };

@@ -34,6 +34,11 @@ export const listCommunities = asyncHandler(async (req, res) => {
   return ApiResponse.paginated(res, result);
 });
 
+export const listPendingMembershipRequests = asyncHandler(async (req, res) => {
+  const result = await adminService.adminListPendingMembershipRequests(req.query);
+  return ApiResponse.paginated(res, result);
+});
+
 export const approveCommunity = asyncHandler(async (req, res) => {
   const community = await adminService.adminApproveCommunity(req.params.id, req.body, req.user, req);
   return ApiResponse.success(res, { message: 'Community approval status updated', data: community });

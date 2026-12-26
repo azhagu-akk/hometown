@@ -26,6 +26,7 @@ router.patch('/users/:id/status', validate(adminUserStatusSchema), adminControll
 router.patch('/users/:id/role', validate(adminUserRoleSchema), adminController.updateUserRole);
 
 router.get('/communities', adminController.listCommunities);
+router.get('/membership-requests', adminController.listPendingMembershipRequests);
 router.patch(
   '/communities/:id/approval',
   validate(adminCommunityApprovalSchema),

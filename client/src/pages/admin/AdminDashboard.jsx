@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
@@ -41,10 +41,11 @@ import { formatDate, formatRelativeTime, getErrorMessage } from '../../utils/for
 
 const TABS = [
   { id: 'overview', label: 'Overview & Analytics' },
-  { id: 'approvals', label: 'Communities & Edit' },
-  { id: 'users', label: 'All Users' },
-  { id: 'posts', label: 'All Posts' },
-  { id: 'events', label: 'All Events' },
+  { id: 'pending', label: 'Pending Requests' },
+  { id: 'approvals', label: 'Communities' },
+  { id: 'users', label: 'Users' },
+  { id: 'posts', label: 'Posts' },
+  { id: 'events', label: 'Events' },
   { id: 'reports', label: 'Reports' },
   { id: 'categories', label: 'Categories' },
   { id: 'logs', label: 'Activity Logs' },
@@ -53,7 +54,7 @@ const TABS = [
 export default function AdminDashboard() {
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState(params.get('tab') || 'overview');
-  const [pages, setPages] = useState({ approvals: 1, users: 1, posts: 1, events: 1, reports: 1, logs: 1 });
+  const [pages, setPages] = useState({ pending: 1, pendingMemberships: 1, approvals: 1, users: 1, posts: 1, events: 1, reports: 1, logs: 1 });
   const [newCat, setNewCat] = useState({ name: '', scope: 'POST' });
   const [editingCommunity, setEditingCommunity] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
@@ -75,6 +76,20 @@ export default function AdminDashboard() {
   const { data: analytics } = useQuery({
     queryKey: ['admin-analytics'],
     queryFn: async () => (await api.get('/admin/analytics?days=14')).data.data,
+  });
+
+  const { data: pendingCommunitiesRes } = useQuery({
+    queryKey: ['admin-pending-communities', pages.pending],
+    enabled: tab === 'pending' || tab === 'overview',
+    queryFn: async () =>
+      (await api.get(`/admin/communities?approvalStatus=PENDING&page=${pages.pending}&limit=50`)).data,
+  });
+
+  const { data: pendingMembershipsRes } = useQuery({
+    queryKey: ['admin-pending-memberships', pages.pendingMemberships],
+    enabled: tab === 'pending' || tab === 'overview',
+    queryFn: async () =>
+      (await api.get(`/admin/membership-requests?page=${pages.pendingMemberships}&limit=50`)).data,
   });
 
   const { data: communitiesRes } = useQuery({
@@ -119,6 +134,11 @@ export default function AdminDashboard() {
     queryFn: async () => (await api.get(`/admin/events?page=${pages.events}&limit=50`)).data,
   });
 
+  const pendingCommunities = pendingCommunitiesRes?.data || [];
+  const pendingMemberships = pendingMembershipsRes?.data || [];
+  const pendingCommunityCount = stats?.pendingCommunities ?? pendingCommunitiesRes?.meta?.total ?? pendingCommunities.length;
+  const pendingMembershipCount = stats?.pendingMembershipRequests ?? pendingMembershipsRes?.meta?.total ?? pendingMemberships.length;
+  const totalPendingCount = pendingCommunityCount + pendingMembershipCount;
   const communities = communitiesRes?.data || [];
   const users = usersRes?.data || [];
   const reports = reportsRes?.data || [];
@@ -130,8 +150,23 @@ export default function AdminDashboard() {
     try {
       await api.patch(`/admin/communities/${id}/approval`, { approvalStatus, isFeatured });
       toast.success(`Community marked ${approvalStatus}`);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-communities'] });
       queryClient.invalidateQueries({ queryKey: ['admin-communities'] });
       queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  const handleMembershipReview = async (communityId, membershipId, status) => {
+    try {
+      await api.patch(`/communities/${communityId}/members/${membershipId}`, { status });
+      toast.success(status === 'APPROVED' ? 'Join request approved and notified' : 'Join request rejected and notified');
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-memberships'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-communities'] });
+      queryClient.invalidateQueries({ queryKey: ['comm-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['comm-dashboard'] });
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
@@ -141,6 +176,7 @@ export default function AdminDashboard() {
     try {
       await api.delete(`/communities/${id}`);
       toast.success(`"${name}" deleted`);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-communities'] });
       queryClient.invalidateQueries({ queryKey: ['admin-communities'] });
       queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['communities'] });
@@ -230,18 +266,30 @@ export default function AdminDashboard() {
       </div>
 
       <div className="flex gap-2 border-b border-border pb-2 overflow-x-auto no-scrollbar">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => switchTab(t.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-              tab === t.id ? 'bg-emerald-800 text-white' : 'text-fg-muted hover:bg-surface-muted'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const pendingCount = t.id === 'pending' ? totalPendingCount : 0;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => switchTab(t.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                tab === t.id ? 'bg-emerald-800 text-white' : 'text-fg-muted hover:bg-surface-muted'
+              }`}
+            >
+              <span>{t.label}</span>
+              {pendingCount > 0 && (
+                <span
+                  className={`inline-flex min-w-4.5 h-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                    tab === t.id ? 'bg-orange-400 text-slate-950' : 'bg-orange-600 text-white'
+                  }`}
+                >
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {tab === 'overview' && (
@@ -251,7 +299,13 @@ export default function AdminDashboard() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <StatCard icon={Users} label="Total Users" value={stats?.totalUsers ?? 0} subtitle={`DAU: ${stats?.dailyActiveUsers ?? 0} • MAU: ${stats?.monthlyActiveUsers ?? 0}`} accent="emerald" />
-              <StatCard icon={Activity} label="Communities" value={stats?.totalCommunities ?? 0} subtitle={`${stats?.pendingCommunities ?? 0} awaiting approval`} accent="orange" />
+              <StatCard
+                icon={Activity}
+                label="Communities"
+                value={stats?.totalCommunities ?? 0}
+                subtitle={`${pendingCommunityCount} new hubs • ${pendingMembershipCount} join requests pending`}
+                accent="orange"
+              />
               <StatCard icon={MessageSquare} label="Posts & Engagement" value={stats?.totalPosts ?? 0} subtitle={`Avg ${stats?.engagementRate ?? 0} interactions/post`} accent="blue" />
               <StatCard icon={ShieldAlert} label="Pending Reports" value={stats?.pendingReports ?? 0} subtitle={`Avg resolution: ${stats?.avgReportResolutionHours ?? 0}h`} accent="red" />
             </div>
@@ -329,8 +383,346 @@ export default function AdminDashboard() {
               <StatCard icon={Users} label="Suspended Users" value={stats?.suspendedUsers ?? 0} accent="red" />
               <StatCard icon={Activity} label="Total Interactions" value={stats?.totalEngagement ?? 0} accent="emerald" />
             </div>
+
+            <div className="card-base overflow-visible">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-border">
+                <div>
+                  <h2 className="font-display font-semibold text-base text-fg flex items-center gap-2">
+                    Pending Community Requests
+                    {(stats?.pendingCommunities ?? pendingCommunities.length) > 0 && (
+                      <Badge variant="amber">{stats?.pendingCommunities ?? pendingCommunities.length} pending</Badge>
+                    )}
+                  </h2>
+                  <p className="text-xs text-fg-muted">User-requested communities awaiting your review.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchTab('pending')}
+                  className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                >
+                  View all requests
+                </button>
+              </div>
+              {pendingCommunities.length === 0 ? (
+                <p className="p-6 text-center text-sm text-fg-muted">All caught up — no pending community requests.</p>
+              ) : (
+                <div className="divide-y divide-border">
+                  {pendingCommunities.slice(0, 5).map((c) => (
+                    <div key={c._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-sm text-fg">{c.name}</p>
+                          <Badge variant="amber">PENDING</Badge>
+                          <Badge variant="neutral">{c.type}</Badge>
+                        </div>
+                        <p className="text-xs text-fg-muted">
+                          {c.locationName}{c.district ? `, ${c.district}` : ''}, {c.state} • Requested by{' '}
+                          <span className="font-medium text-fg">{c.createdBy?.fullName || 'Unknown'}</span>
+                          {c.createdBy?.email ? ` (${c.createdBy.email})` : ''} • {formatRelativeTime(c.createdAt)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Tooltip content="Edit community fields & rules" position="top">
+                          <button
+                            type="button"
+                            onClick={() => setEditingCommunity(c)}
+                            aria-label={`Edit ${c.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 cursor-pointer transition-colors"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                        <Tooltip content="Approve and publish community" position="top">
+                          <button
+                            type="button"
+                            onClick={() => handleApproval(c._id, 'APPROVED')}
+                            aria-label={`Approve ${c.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 cursor-pointer transition-colors"
+                          >
+                            <Check className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                        <Tooltip content="Reject community request" position="top-end">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmState({
+                                title: `Reject "${c.name}"?`,
+                                description: 'The requester will be notified that their community was not approved.',
+                                confirmLabel: 'Reject Community',
+                                danger: true,
+                                icon: X,
+                                onConfirm: () => handleApproval(c._id, 'REJECTED'),
+                              })
+                            }
+                            aria-label={`Reject ${c.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-red-600 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="card-base overflow-visible">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-border">
+                <div>
+                  <h2 className="font-display font-semibold text-base text-fg flex items-center gap-2">
+                    Pending Community Join Requests
+                    {pendingMembershipCount > 0 && (
+                      <Badge variant="orange">{pendingMembershipCount} pending</Badge>
+                    )}
+                  </h2>
+                  <p className="text-xs text-fg-muted">Members waiting to join private communities across the platform.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchTab('pending')}
+                  className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                >
+                  View all requests
+                </button>
+              </div>
+              {pendingMemberships.length === 0 ? (
+                <p className="p-6 text-center text-sm text-fg-muted">No pending community join requests.</p>
+              ) : (
+                <div className="divide-y divide-border">
+                  {pendingMemberships.slice(0, 5).map((r) => (
+                    <div key={r._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-sm text-fg">{r.user?.fullName || 'Member'}</p>
+                          <Badge variant="orange">JOIN REQUEST</Badge>
+                          {r.community?.slug && (
+                            <Link
+                              to={`/communities/${r.community.slug}/manage`}
+                              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                            >
+                              {r.community.name}
+                            </Link>
+                          )}
+                        </div>
+                        <p className="text-xs text-fg-muted">
+                          {r.user?.email || `@${r.user?.username || 'user'}`} • {r.community?.locationName}{r.community?.state ? `, ${r.community.state}` : ''} • {formatRelativeTime(r.createdAt)}
+                        </p>
+                        {r.message && <p className="text-xs text-fg-muted italic">“{r.message}”</p>}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Tooltip content="Approve join request" position="top">
+                          <button
+                            type="button"
+                            onClick={() => handleMembershipReview(r.community?._id, r._id, 'APPROVED')}
+                            aria-label={`Approve ${r.user?.fullName || 'member'} for ${r.community?.name || 'community'}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 cursor-pointer transition-colors"
+                          >
+                            <Check className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                        <Tooltip content="Reject join request" position="top-end">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmState({
+                                title: `Reject ${r.user?.fullName}'s request?`,
+                                description: `They will be notified that their request to join ${r.community?.name || 'this community'} was not approved.`,
+                                confirmLabel: 'Reject Request',
+                                danger: true,
+                                icon: X,
+                                onConfirm: () => handleMembershipReview(r.community?._id, r._id, 'REJECTED'),
+                              })
+                            }
+                            aria-label={`Reject ${r.user?.fullName || 'member'} for ${r.community?.name || 'community'}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-red-600 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )
+      )}
+
+      {tab === 'pending' && (
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="font-display font-semibold text-base text-fg flex items-center gap-2">
+                New Community Approval Requests
+                <Badge variant="amber">{pendingCommunityCount}</Badge>
+              </h2>
+            </div>
+            <div className="card-base divide-y divide-border overflow-visible">
+            {pendingCommunities.length === 0 ? (
+              <p className="p-8 text-center text-sm text-fg-muted">No pending community requests awaiting approval.</p>
+            ) : (
+              pendingCommunities.map((c) => (
+                <div key={c._id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-semibold text-sm text-fg">{c.name}</p>
+                      <Badge variant="amber">PENDING</Badge>
+                      <Badge variant="neutral">{c.type}</Badge>
+                      {c.visibility === 'PRIVATE' && <Badge variant="orange">PRIVATE</Badge>}
+                    </div>
+                    <p className="text-xs text-fg-muted">
+                      {c.locationName}{c.district ? `, ${c.district}` : ''}, {c.state}, {c.country} • Requested {formatDate(c.createdAt)}
+                    </p>
+                    <p className="text-xs text-fg-muted">
+                      Requested by <span className="font-semibold text-fg">{c.createdBy?.fullName || 'Unknown'}</span>
+                      {c.createdBy?.username ? ` (@${c.createdBy.username})` : ''}
+                      {c.createdBy?.email ? ` • ${c.createdBy.email}` : ''}
+                    </p>
+                    {c.description && (
+                      <p className="text-xs text-fg-muted/90 line-clamp-2 pt-0.5">{c.description}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Tooltip content="Edit community fields & rules" position="top">
+                      <button
+                        type="button"
+                        onClick={() => setEditingCommunity(c)}
+                        aria-label={`Edit ${c.name}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 cursor-pointer transition-colors"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                    </Tooltip>
+                    <Tooltip content="Approve and publish community" position="top">
+                      <button
+                        type="button"
+                        onClick={() => handleApproval(c._id, 'APPROVED')}
+                        aria-label={`Approve ${c.name}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 cursor-pointer transition-colors"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                    </Tooltip>
+                    <Tooltip content="Reject community request" position="top">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmState({
+                            title: `Reject "${c.name}"?`,
+                            description: 'The requester will be notified that their community was not approved.',
+                            confirmLabel: 'Reject Community',
+                            danger: true,
+                            icon: X,
+                            onConfirm: () => handleApproval(c._id, 'REJECTED'),
+                          })
+                        }
+                        aria-label={`Reject ${c.name}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-red-600 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </Tooltip>
+                    <Tooltip content="Delete community" position="top-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmState({
+                            title: `Delete "${c.name}"?`,
+                            description: 'This will archive and remove the community from discovery, feeds, and listings.',
+                            confirmLabel: 'Delete Community',
+                            danger: true,
+                            icon: Trash2,
+                            onConfirm: () => handleDeleteCommunity(c._id, c.name),
+                          })
+                        }
+                        aria-label={`Delete ${c.name}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-red-600 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </Tooltip>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <Pagination meta={pendingCommunitiesRes?.meta} onPageChange={(p) => setTabPage('pending', p)} />
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="font-display font-semibold text-base text-fg flex items-center gap-2">
+                Community Member Join Requests
+                <Badge variant="orange">{pendingMembershipCount}</Badge>
+              </h2>
+            </div>
+            <div className="card-base divide-y divide-border overflow-visible">
+              {pendingMemberships.length === 0 ? (
+                <p className="p-8 text-center text-sm text-fg-muted">No pending community join requests across any community.</p>
+              ) : (
+                pendingMemberships.map((r) => (
+                  <div key={r._id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-sm text-fg">{r.user?.fullName || 'Member'}</p>
+                        <Badge variant="orange">JOIN REQUEST</Badge>
+                        {r.community?.slug && (
+                          <Link
+                            to={`/communities/${r.community.slug}/manage`}
+                            className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                          >
+                            {r.community.name}
+                          </Link>
+                        )}
+                      </div>
+                      <p className="text-xs text-fg-muted">
+                        @{r.user?.username || 'user'}{r.user?.email ? ` • ${r.user.email}` : ''}{r.user?.hometown ? ` • From ${r.user.hometown}` : ''} • Requested {formatDate(r.createdAt)}
+                      </p>
+                      <p className="text-xs text-fg-muted">
+                        Target hub: <span className="font-medium text-fg">{r.community?.name}</span> ({r.community?.locationName}{r.community?.state ? `, ${r.community.state}` : ''})
+                      </p>
+                      {r.message && <p className="text-xs text-fg-muted italic pt-0.5">“{r.message}”</p>}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Tooltip content="Approve join request" position="top">
+                        <button
+                          type="button"
+                          onClick={() => handleMembershipReview(r.community?._id, r._id, 'APPROVED')}
+                          aria-label={`Approve ${r.user?.fullName || 'member'} for ${r.community?.name || 'community'}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 cursor-pointer transition-colors"
+                        >
+                          <Check className="h-4 w-4" />
+                        </button>
+                      </Tooltip>
+                      <Tooltip content="Reject join request" position="top-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmState({
+                              title: `Reject ${r.user?.fullName}'s request?`,
+                              description: `They will be notified that their request to join ${r.community?.name || 'this community'} was not approved.`,
+                              confirmLabel: 'Reject Request',
+                              danger: true,
+                              icon: X,
+                              onConfirm: () => handleMembershipReview(r.community?._id, r._id, 'REJECTED'),
+                            })
+                          }
+                          aria-label={`Reject ${r.user?.fullName || 'member'} for ${r.community?.name || 'community'}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-red-600 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+            <Pagination meta={pendingMembershipsRes?.meta} onPageChange={(p) => setTabPage('pendingMemberships', p)} />
+          </div>
+        </div>
       )}
 
       {tab === 'approvals' && (
@@ -736,6 +1128,7 @@ export default function AdminDashboard() {
         community={editingCommunity}
         onClose={() => setEditingCommunity(null)}
         onSaved={() => {
+          queryClient.invalidateQueries({ queryKey: ['admin-pending-communities'] });
           queryClient.invalidateQueries({ queryKey: ['admin-communities'] });
           queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
           queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });

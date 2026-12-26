@@ -152,6 +152,19 @@ describe('Hometown Hub API Integration Tests', () => {
     expect(joinRes.status).toBe(200);
     expect(joinRes.body.data.joined).toBe(false);
 
+    // Super Admin sees pending join requests across all communities with accurate count
+    const adminPendingJoin = await request(app)
+      .get('/api/v1/admin/membership-requests')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(adminPendingJoin.status).toBe(200);
+    expect(adminPendingJoin.body.data.length).toBe(1);
+    expect(adminPendingJoin.body.meta.total).toBe(1);
+
+    const adminDashCounts = await request(app)
+      .get('/api/v1/admin/dashboard')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(adminDashCounts.body.data.pendingMembershipRequests).toBe(1);
+
     // Community creator views pending requests and approves
     const reqList = await request(app)
       .get(`/api/v1/communities/${communityId}/requests`)
